@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>UHF Beacon demo</title>
+  <meta name="description" content="Browser demonstration of the public randomness beacon of the paper High-Frequency Financial Data for Public Randomness (arXiv:2611.38999), which draws its entropy from high-frequency cryptocurrency trades. Research only: free public data, no commercial purpose, outputs not for real use.">
+  <meta name="author" content="Silvia Onofri, Andrey Shternshis, Stefano Marmi, Jeremy Clark">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/archivo-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="module" src="js/app/main.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-row">
+      <a class="brand" href="#run" aria-label="UHF Beacon demo, top of page">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#121b26"/><line x1="4" y1="16" x2="20" y2="16" stroke="#4f5f70" stroke-width="1.5"/><line x1="6.5" y1="16" x2="6.5" y2="7" stroke="#36c69e" stroke-width="2.6" stroke-linecap="round"/><line x1="11.5" y1="16" x2="11.5" y2="24" stroke="#f06b60" stroke-width="2.6" stroke-linecap="round"/><line x1="16.5" y1="16" x2="16.5" y2="10" stroke="#36c69e" stroke-width="2.6" stroke-linecap="round"/><circle cx="24.5" cy="16" r="4.2" fill="#f0a43a"/></svg>
+        UHF Beacon <span class="tag">demo</span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#run">Run an epoch</a>
+        <a href="#protocol">How it works</a>
+        <a href="#cost">Delay cost</a>
+        <a href="#paper">Paper</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="notice" role="note">
+    <div class="wrap">
+      <span><strong>Research demonstration.</strong> This demo uses free public market data, has no commercial purpose, and its outputs must not be used in any real application. <a href="#about">Read the disclaimer</a>.</span>
+    </div>
+  </div>
+
+  <main>
+    <section id="run">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">In your browser</p>
+          <h1>Run an epoch</h1>
+          <p>Your browser reads a window of trades from Binance and turns it into a string of bits by the tick test: an uptick <span class="tick up">▲</span> gives 1, a downtick <span class="tick down">▼</span> gives 0, an unchanged price gives nothing. If the string carries at least 512 bits of estimated entropy, it is hashed into a seed, delayed by a verifiable delay function and hashed again into a 256-bit value. No server of this site takes part: the value depends only on the markets, the window and the delay you choose, so whoever replays the same window with the same parameters obtains the same value, bit for bit.</p>
+          <p class="muted paper-ref">A demonstration of the paper <a href="https://arxiv.org/abs/2611.38999"><cite>High-Frequency Financial Data for Public Randomness</cite></a> by Silvia Onofri, Andrey Shternshis, Stefano Marmi and Jeremy Clark, arXiv:2611.38999.</p>
+        </div>
+
+        <div class="controls">
+          <div class="field">
+            <span class="label">Mode</span>
+            <div class="segmented" role="group" aria-label="Mode">
+              <button type="button" id="mode-replay" aria-pressed="true">Replay a closed window</button>
+              <button type="button" id="mode-live" aria-pressed="false">Live window</button>
+            </div>
+          </div>
+          <div class="field" id="f-markets">
+            <span class="label">Markets</span>
+            <div class="markets-field">
+              <span class="markets-summary" id="markets-summary">Paper basket · 11 markets</span>
+              <button class="btn small" type="button" id="markets-edit" aria-expanded="false" aria-controls="markets-panel">Choose markets</button>
+            </div>
+          </div>
+          <div class="field" id="f-tau">
+            <label for="run-tau">Window <span class="sym">τ</span></label>
+            <select id="run-tau">
+              <option value="300">5 minutes</option>
+              <option value="120">2 minutes</option>
+              <option value="60">1 minute</option>
+              <option value="30">30 seconds</option>
+              <option value="20">20 seconds</option>
+              <option value="10">10 seconds</option>
+            </select>
+          </div>
+          <div class="field" id="f-at">
+            <label for="run-at">Window start (UTC)</label>
+            <div class="at-field">
+              <input type="datetime-local" id="run-at" step="1" aria-describedby="run-plan">
+              <button class="btn small" type="button" id="run-latest" title="Replay the latest closed window">Latest</button>
+              <button class="btn small" type="button" id="run-example" title="Replay the window of an example pulse, whose value is known">Example</button>
+            </div>
+          </div>
+          <div class="field" id="f-T">
+            <label for="run-T">Delay</label>
+            <select id="run-T">
+              <option value="toy" selected>Toy · T = 2²⁰ squarings</option>
+              <option value="true">True · Δ &gt; 10τ</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="label">&nbsp;</span>
+            <div class="actions">
+              <button class="btn primary" type="button" id="run-start">Start</button>
+              <button class="btn" type="button" id="run-cancel" hidden>Cancel</button>
+              <button class="btn" type="button" id="run-download" hidden>Download record</button>
+              <button class="btn" type="button" id="run-copy" hidden>Copy link</button>
+            </div>
+          </div>
+        </div>
+        <p class="run-plan small-print" id="run-plan" aria-live="polite"></p>
+        <div class="callout expect" id="run-expect" hidden></div>
+
+        <div class="panel markets-panel" id="markets-panel" hidden>
+          <div class="step-head"><h3>Markets for your runs</h3><span class="chip" id="markets-count"></span></div>
+          <p class="muted small-print">Pick any Binance spot markets, as many as you like. Your choice is remembered in this browser and kept in the page address, so you can share it.</p>
+          <div class="actions" id="markets-presets" role="group" aria-label="Ready-made baskets"></div>
+          <div class="mchips" id="markets-selected" aria-live="polite"></div>
+          <div class="markets-search">
+            <label class="sr-only" for="markets-q">Search markets</label>
+            <input type="search" id="markets-q" placeholder="Search, for example AVAX or DOGEUSDC" autocomplete="off" spellcheck="false">
+            <label class="sr-only" for="markets-quote">Quote asset</label>
+            <select id="markets-quote"></select>
+          </div>
+          <p class="muted small-print" id="markets-status" aria-live="polite"></p>
+          <div class="table-scroll markets-table">
+            <table>
+              <thead><tr><th><span class="sr-only">Chosen</span></th><th>Market</th><th class="r">Trades in 24 h</th><th class="r" id="markets-per">Per 5 min</th></tr></thead>
+              <tbody id="markets-list"></tbody>
+            </table>
+          </div>
+          <p class="small-print" id="markets-note"></p>
+          <div class="actions">
+            <button class="btn primary small" type="button" id="markets-done">Done</button>
+            <button class="btn small" type="button" id="markets-reset">Back to the paper basket</button>
+          </div>
+        </div>
+
+        <p class="error" id="run-error" hidden></p>
+
+        <ol class="rail" id="rail">
+          <li class="step" data-step="observe" data-state="idle">
+            <div class="step-body">
+              <div class="step-head"><h3>Observation</h3><span class="formula">b ← tick test on [t<sub>e</sub>, t<sub>e</sub>+τ)</span><span class="chip" data-chip>waiting</span></div>
+              <div class="step-content" data-content></div>
+            </div>
+          </li>
+          <li class="step" data-step="gate" data-state="idle">
+            <div class="step-body">
+              <div class="step-head"><h3>Circuit breaker</h3><span class="formula">g = 1 ⇔ N(ĥ − 3σ̂<sub>h</sub>) ≥ η = 512</span><span class="chip" data-chip>waiting</span></div>
+              <div class="step-content" data-content></div>
+            </div>
+          </li>
+          <li class="step" data-step="seed" data-state="idle">
+            <div class="step-body">
+              <div class="step-head"><h3>Seed</h3><span class="formula">s<sub>e</sub> = H(D1 ‖ ⟨e⟩ ‖ s<sub>e−1</sub> ‖ enc(b))</span><span class="chip" data-chip>waiting</span></div>
+              <div class="step-content" data-content></div>
+            </div>
+          </li>
+          <li class="step" data-step="delay" data-state="idle">
+            <div class="step-body">
+              <div class="step-head"><h3>Delay</h3><span class="formula">y = x<sup>2<sup>T</sup></sup>, x = HG(s<sub>e</sub>), with proof π</span><span class="chip" data-chip>waiting</span></div>
+              <div class="step-content" data-content></div>
+            </div>
+          </li>
+          <li class="step" data-step="value" data-state="idle">
+            <div class="step-body">
+              <div class="step-head"><h3>Value</h3><span class="formula">B<sub>e</sub> = H(D2 ‖ ⟨e⟩ ‖ s<sub>e</sub> ‖ y<sub>e</sub>)</span><span class="chip" data-chip>waiting</span></div>
+              <div class="step-content" data-content></div>
+            </div>
+          </li>
+          <li class="step" data-step="check" data-state="idle">
+            <div class="step-body">
+              <div class="step-head"><h3>Reproduction</h3><span class="formula">same window, same parameters ⇒ same value</span><span class="chip" data-chip>waiting</span></div>
+              <div class="step-content" data-content></div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="protocol">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Construction</p>
+          <h2>How the beacon works</h2>
+          <p>Hash the source, delay, hash again, with a circuit breaker in front. This is the basic version of the construction, Section 4.4 of the paper: no keys, and every value can be recomputed by anybody from the public parameters and the market.</p>
+        </div>
+        <figure class="diagram">
+          <svg class="timeline" viewBox="0 0 760 120" role="img" aria-label="One epoch: observation for tau, a wait of rho_fin until the records are final, a delay Delta, then the value is computed">
+            <text x="105" y="20" text-anchor="middle" font-size="13" class="sub">read the market</text>
+            <text x="231" y="20" text-anchor="middle" font-size="13" class="sub">records final</text>
+            <text x="494" y="20" text-anchor="middle" font-size="13" class="sub">Eval(pp, s<tspan baseline-shift="sub" font-size="9">e</tspan>)</text>
+            <rect x="10" y="30" width="190" height="34" rx="4"/>
+            <rect x="200" y="30" width="62" height="34" rx="4"/>
+            <rect class="delay" x="262" y="30" width="464" height="34" rx="4"/>
+            <text x="105" y="52" text-anchor="middle" font-size="14">observation</text>
+            <text x="231" y="52" text-anchor="middle" font-size="14">wait</text>
+            <text x="494" y="52" text-anchor="middle" font-size="14">delay</text>
+            <text x="105" y="84" text-anchor="middle" font-size="13">τ = 10 s to 5 min</text>
+            <text x="231" y="84" text-anchor="middle" font-size="13">ρ<tspan baseline-shift="sub" font-size="9">fin</tspan></text>
+            <text x="494" y="84" text-anchor="middle" font-size="13">Δ &gt; Aτ · toy delay: T = 2²⁰ squarings</text>
+            <line x1="10" y1="64" x2="10" y2="72"/><line x1="200" y1="64" x2="200" y2="72"/><line x1="262" y1="64" x2="262" y2="72"/><line x1="726" y1="64" x2="726" y2="72"/>
+            <text x="10" y="108" font-size="12" class="sub">t<tspan baseline-shift="sub" font-size="9">e</tspan></text>
+            <text x="200" y="108" text-anchor="middle" font-size="12" class="sub">window closes</text>
+            <text x="300" y="108" text-anchor="middle" font-size="12" class="sub">seed computed</text>
+            <text x="726" y="108" text-anchor="end" font-size="12" class="sub">B<tspan baseline-shift="sub" font-size="9">e</tspan> computed</text>
+          </svg>
+        </figure>
+        <div class="two-col">
+          <div class="prose">
+            <h3>From trades to bits</h3>
+            <p>For each market, every trade is compared with the previous trade of the same market: a higher price appends 1, a lower price appends 0, an equal price appends nothing. The per-market streams are merged by trade timestamp. The paper pools eleven markets; here you can choose any basket of Binance spot markets. Binance aggregate trades give exactly the same bits as raw trades, with fewer records to download.</p>
+            <h3>The circuit breaker</h3>
+            <p>A block estimator of the entropy rate, ĥ with standard error σ̂<sub>h</sub>, is applied to the string of length N. The window produces a value only if the conservative bound N(ĥ − 3σ̂<sub>h</sub>) reaches η = 512 bits, twice the 256 output bits, which is the extraction cost given by the leftover hash lemma. Otherwise the epoch is a refusal and no value is produced.</p>
+            <h3>Why the delay</h3>
+            <p>A trader who watches the window fill could try to steer the price so that the output lands where it wants. The verifiable delay function makes the output unknown until long after the window closes, and the proof lets anyone check the result in milliseconds instead of repeating the computation.</p>
+            <h3>One epoch, no publisher</h3>
+            <p>In the full beacon a publisher computes one epoch after another and keeps a public log, and each seed depends on the previous one, so the values form a chain. This demo has neither, since a static page computes nothing while nobody visits it. Each run is a beacon of a single epoch: its parameters are the markets, τ, T and the epoch e itself, and they fix the previous seed as the genesis seed H(G0 ‖ pid), where pid is the hash of the parameters. The reproduction link of a run carries the parameters and the value.</p>
+          </div>
+          <div class="prose">
+            <h3>Equations of one epoch</h3>
+            <div class="math">epoch    e = ⌊t / τ⌋,  window [eτ, (e+1)τ)
+reading  b ∈ {0,1}*, tick test, markets merged
+params   pid = H(PP ‖ params),  s_{e−1} = H(G0 ‖ pid)
+gate     g = 1 ⇔ N(ĥ − 3σ̂) ≥ η = 512
+seed     s_e = H(D1 ‖ ⟨e⟩ ‖ s_{e−1} ‖ enc b)
+         s_e = H(D0 ‖ ⟨e⟩ ‖ s_{e−1})   if g = 0
+delay    x = HG(s_e),  y_e = x^(2^T)  in Z_N*/{±1}
+         π_e = x^⌊2^T/ℓ⌋,  ℓ = HP(x, y_e)
+value    B_e = H(D2 ‖ ⟨e⟩ ‖ s_e ‖ y_e) ∈ {0,1}²⁵⁶
+check    same params, own reading b_V of the window:
+         B_V = B_e ⇔ b_V = b   (up to collisions of H)</div>
+            <p class="muted small-print">H is SHA-256 and PP, G0, D0, D1, D2 are fixed domain separators. N is the RSA-2048 challenge modulus: RSA Laboratories state that its factors were destroyed when it was generated, so the demo needs no setup ceremony of its own. The full description is in <span class="mono">BEACON.md</span> of the source code.</p>
+            <h3>What this demo does not guarantee</h3>
+            <p>The toy delay lasts one to a few seconds, while the security argument asks the delay to outlast the window by the attacker's speed-up factor, Δ &gt; Aτ (Assumption 2a of the paper, next section). The true delay meets it with A = 10 against the visitor's own device, but a dedicated circuit squares hundreds of times faster than a browser. Anybody can choose the markets, the window and the delay, so a value computed here proves that it was computed correctly, not that its parameters were fixed before the window: a running beacon commits to them in advance. And a reproduction succeeds only when the two readings of the window coincide: a reading that misses a single record gives an unrelated value. These limits are shown on purpose: the demo shows the mechanism, not the guarantees.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cost">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Verifiable delay function</p>
+          <h2>What does the delay cost?</h2>
+          <p>Evaluating the VDF is T modular squarings in a row, which cannot be parallelized; checking the proof costs two short exponentiations. What makes the delay expensive is the requirement Δ &gt; Aτ, Assumption 2a of the paper: the delay must outlast the window even for an attacker A times faster than the honest evaluator.</p>
+        </div>
+        <div class="controls">
+          <div class="field">
+            <label for="cost-A">Attacker speed-up <span class="sym">A</span> = <span id="cost-A-v" class="sym">10</span></label>
+            <input type="range" id="cost-A" min="0" max="3" value="1" step="0.01" aria-describedby="cost-A-v">
+          </div>
+          <div class="field">
+            <label for="cost-tau">Window <span class="sym">τ</span> (s)</label>
+            <input type="number" id="cost-tau" class="w-short" value="300" min="10" step="10">
+          </div>
+          <div class="field">
+            <span class="label">&nbsp;</span>
+            <button class="btn" type="button" id="cost-bench">Measure this device</button>
+          </div>
+        </div>
+        <div class="cost-grid" id="cost-metrics"></div>
+        <div class="prose after-grid">
+          <p>For scale: in a browser one squaring modulo a 2048-bit number takes a few microseconds and GMP on a server core about one; the best FPGA design of the VDF Alliance competition squared a 1024-bit number in 25 ns, and the ASICs planned for Ethereum were projected at a few nanoseconds for 2048 bits. A therefore depends on who evaluates: against a browser a dedicated circuit is hundreds of times faster, which is why serious deployments plan fast hardware for the honest side. A new window starts every τ and each evaluation lasts Δ &gt; Aτ, so about A evaluations run at once, whatever the length of the window.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="paper">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Paper</p>
+          <h2>High-Frequency Financial Data for Public Randomness</h2>
+          <p class="paper-authors">Silvia Onofri, Andrey Shternshis, Stefano Marmi, Jeremy Clark</p>
+          <p>Scuola Normale Superiore, Pisa (S. Onofri, S. Marmi) · Lund University (A. Shternshis) · Concordia University, Montreal (J. Clark)</p>
+          <p>Preprint, arXiv:2611.38999 [cs.CR], November 2026. The paper measures the entropy of high-frequency trading data (Section 2), introduces the circuit breaker (Section 3) and the beacon, in a basic version and in a version with consensus (Section 4), and analyses their security (Section 5). This site demonstrates the basic version, Section 4.4.</p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="https://arxiv.org/abs/2611.38999">arXiv page</a>
+          <a class="btn" href="https://arxiv.org/pdf/2611.38999">PDF</a>
+          <a class="btn" href="https://github.com/silviaonofri/High-Frequency-Financial-Data-for-Public-Randomness">Code of the data analysis</a>
+          <button class="btn" type="button" id="bibtex-copy">Copy BibTeX</button>
+        </div>
+        <pre class="math bibtex" id="bibtex">@misc{onofri2026highfrequency,
+  title         = {High-Frequency Financial Data for Public Randomness},
+  author        = {Silvia Onofri and Andrey Shternshis and Stefano Marmi and Jeremy Clark},
+  year          = {2026},
+  eprint        = {2611.38999},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CR},
+  url           = {https://arxiv.org/abs/2611.38999}
+}</pre>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap two-col">
+        <div class="prose">
+          <p class="eyebrow">About</p>
+          <h2>Disclaimer</h2>
+          <p>This website is a research demonstration of a randomness beacon built on high-frequency financial data, accompanying the paper above. It is provided free of charge, for educational and scientific purposes only, and pursues no commercial purpose.</p>
+          <p>It relies on free public market data, obtained through the public API of Binance. It is not affiliated with, endorsed by, or sponsored by Binance or any other exchange, and no guarantee is given on the availability, completeness or accuracy of the data.</p>
+          <p>The values computed here are not intended for any serious application: not for lotteries, gambling, security, cryptographic keys, financial decisions, audits or legal procedures. Several parameters are deliberately weakened for the demonstration, notably the length of the delay. The software is provided as is, without warranty of any kind.</p>
+          <p>Nothing on this site is investment advice or an invitation to trade.</p>
+        </div>
+        <div class="prose">
+          <p class="eyebrow">Data and privacy</p>
+          <h2>What this page connects to</h2>
+          <p>This page sets no cookies and uses no analytics, and it has no server-side part. When you run an epoch, your browser connects directly to Binance's public WebSocket services to read aggregate trades; nothing is sent anywhere else. Your choice of markets is kept in this browser's local storage and in the page address. Fonts are served from this site.</p>
+          <p>Market data © their respective owners, obtained through Binance's public market-data interfaces. The basket of the paper: ADAUSDT, BCHUSDT, BNBUSDT, BTCUSDT, DOGEUSDT, ETHUSDT, LINKUSDT, SOLUSDT, TRXUSDT, XLMUSDT, XRPUSDT; visitors may choose other Binance spot markets.</p>
+          <p id="source-link"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>UHF Beacon demo by Silvia Onofri, Andrey Shternshis, Stefano Marmi and Jeremy Clark, accompanying <a href="https://arxiv.org/abs/2611.38999">arXiv:2611.38999</a>.</p>
+      <p>Research demonstration · free public data · no commercial purpose · outputs not for real use · no warranty.</p>
+      <p>Archivo and IBM Plex Mono are used under the SIL Open Font License.</p>
+    </div>
+  </footer>
+</body>
+</html>

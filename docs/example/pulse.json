@@ -1,0 +1,175 @@
+{
+ "note": "Example pulse computed once from real Binance data (window 2026-10-26 16:40-16:45 UTC), with the parameters below. params_id = H(PP || params) and, since the parameters start at this epoch, seed_prev is the genesis seed H(G0 || params_id).",
+ "params": {
+  "beacon": "uhf-beacon-pilot",
+  "spec": 2,
+  "protocol": "basic: hash, delay, hash",
+  "venue": "binance-spot",
+  "records": "aggTrades",
+  "ts_unit": "ms",
+  "tokens": [
+   "ADAUSDT",
+   "BCHUSDT",
+   "BNBUSDT",
+   "BTCUSDT",
+   "DOGEUSDT",
+   "ETHUSDT",
+   "LINKUSDT",
+   "SOLUSDT",
+   "TRXUSDT",
+   "XLMUSDT",
+   "XRPUSDT"
+  ],
+  "tau_s": 300,
+  "encoding": "sign(p_i/p_{i-1}-1), equal prices skipped",
+  "merge": "heapq.merge on (t, bit), ties by token order",
+  "estimator": "block entropy, k=floor(floor(log2 N)/2), Basharin s.e.",
+  "eta": 512,
+  "margin_sigma": 3,
+  "lambda": 256,
+  "hash": "SHA-256",
+  "vdf": "Wesolowski, Z_N*/{+1,-1}, N = RSA-2048, 256-bit prime challenge",
+  "T": 1048576,
+  "start_epoch": 5976776
+ },
+ "record": {
+  "format": "uhf-beacon-pulse/2",
+  "params_id": "29ea79b2f04dea672054a1be82505813eac93c64d613e6f88fcc672f7492eaa4",
+  "epoch": 5976776,
+  "window": {
+   "start_ms": 1793032800000,
+   "end_ms": 1793033100000,
+   "start": "2026-10-26T16:40:00.000Z",
+   "end": "2026-10-26T16:45:00.000Z"
+  },
+  "reading": {
+   "source": "WebSocket API wss://ws-api.binance.com:443/ws-api/v3",
+   "read_at": "2026-10-26T16:47:25.613Z",
+   "N": 5784,
+   "bits": "mAABAMFkAAAAEAAAAAAAAAAAJH++WAICK/zTKAILVAtQAAAAgBAAABK00raWIAAAAAAAAYAAARAAAkCtUSdANAApdqVAAAAoEZAm2Xf/7/cgAAAAACAAAAAABSYAAAAAAIAKS1/n/////////////5oDK1Zsqs1v//+//////////+//7WXgABRG04AAIAAAAAEAAZAAAQAAAAAAAAAAFAlodac+eBsZaP///////////////390w+FVNK2bVZAA9YUoBAAAAAI5aFQthqf/a3/////T5f7////////+57xAf/pfn/faf55/+v/9fv///v/+6K6c1Hf5Jz//srVoHyv////+/////8yAAAcpoAAAAAAABq1P//7/7lp//7v+v///3///0f9P/9LF12R2Zn/////////////7+u1SuoAAAAAAAAgAABAAACAAAAAAAAQAAAAAAACADT39Jf+AgIB7AAAJj/uV/8X/03/T///VLQTXGAd///////+///f/uaAAAASqYQABIJTpbCQAAAAASAAAKkhIsC1kTaaiTrl/9//+qXAAAAAAAAAAIAEQAAAAAAAAAABW0AAQA6AAf/f/////////+7+AAAAAAABIAAAABAAAAbMWf/O/9///////////EVE2OwAAAAAAAgBABABAAAAACAQAAMAAAAAFkY//3//////////rtv///////WV/////+//y6f3/////+//99/+0/uAAAAAAAAAAAAIIAAAAAAAAAAAUAAEXVdZZADUACAlIPsL1ZRYlyAGAACn/3/3nf/////////////////b/2s3v///3//9////////7av60mQKSQFTOLYAAAEABLSagAAAAAAACAAAAlSAAIAogAWAAQAAACAQAASWWpNsloAAIg2WAAAAWgAAAAAAAASmzRWH///5nACAAAAAAAAAAARNr///97Jbt1mMK",
+   "digest": "3f975082217c0509df55c15e673beb6f570cf6185e7e5f907b36b23c2632da3d",
+   "per_token": [
+    {
+     "symbol": "ADAUSDT",
+     "trades": 91,
+     "bits": 20,
+     "first_id": 433990140,
+     "last_id": 433990230,
+     "pred_id": 433990139
+    },
+    {
+     "symbol": "BCHUSDT",
+     "trades": 66,
+     "bits": 30,
+     "first_id": 177031975,
+     "last_id": 177032040,
+     "pred_id": 177031974
+    },
+    {
+     "symbol": "BNBUSDT",
+     "trades": 1114,
+     "bits": 724,
+     "first_id": 868658207,
+     "last_id": 868659320,
+     "pred_id": 868658206
+    },
+    {
+     "symbol": "BTCUSDT",
+     "trades": 5987,
+     "bits": 2377,
+     "first_id": 4098544665,
+     "last_id": 4098550651,
+     "pred_id": 4098544664
+    },
+    {
+     "symbol": "DOGEUSDT",
+     "trades": 187,
+     "bits": 106,
+     "first_id": 721606657,
+     "last_id": 721606843,
+     "pred_id": 721606656
+    },
+    {
+     "symbol": "ETHUSDT",
+     "trades": 2819,
+     "bits": 1900,
+     "first_id": 2108232504,
+     "last_id": 2108235322,
+     "pred_id": 2108232503
+    },
+    {
+     "symbol": "LINKUSDT",
+     "trades": 215,
+     "bits": 155,
+     "first_id": 300352101,
+     "last_id": 300352315,
+     "pred_id": 300352100
+    },
+    {
+     "symbol": "SOLUSDT",
+     "trades": 867,
+     "bits": 241,
+     "first_id": 680078013,
+     "last_id": 680078879,
+     "pred_id": 680078012
+    },
+    {
+     "symbol": "TRXUSDT",
+     "trades": 132,
+     "bits": 64,
+     "first_id": 269387236,
+     "last_id": 269387367,
+     "pred_id": 269387235
+    },
+    {
+     "symbol": "XLMUSDT",
+     "trades": 37,
+     "bits": 4,
+     "first_id": 173511163,
+     "last_id": 173511199,
+     "pred_id": 173511162
+    },
+    {
+     "symbol": "XRPUSDT",
+     "trades": 270,
+     "bits": 163,
+     "first_id": 731537577,
+     "last_id": 731537846,
+     "pred_id": 731537576
+    }
+   ],
+   "issues": []
+  },
+  "gate": {
+   "N": 5784,
+   "k": 6,
+   "h": 0.6943455773578487,
+   "sigma_h": 0.005607783147101422,
+   "E": 4016.094819437797,
+   "E_minus": 3918.7885662692934,
+   "eta": 512,
+   "margin_sigma": 3,
+   "g": 1,
+   "reason": null
+  },
+  "seed_prev": "d5e4627d329f5609407fa1e62f36694495548dbb548772f1fee15849bc6bfef8",
+  "seed": "78a16e06a2e51fe7a6819697e92b4e28c5bba5b34c90bab9b80f9338bfe65d33",
+  "vdf": {
+   "scheme": "wesolowski/rsa-2048/pm1/sha-256",
+   "T": 1048576,
+   "y": "Me95IfBCTWisO68SBXXAFEFg1FT4fLtNjGtVHYmGfcEmSF4jz5sbBZ6Kvsxbp0Dln75wh+gXy0lCyuztNcLJ7Eu7IbQvksMATSO1O3EBJp9sF2WbBr5YTVNSbR2gts87HyPJqcwKlFJ07d1ozXCIhM942CXQFFcZ/N7TO3DRyXGXf0TSzMKso/r67+/VPBOwlu7OKvQDn8FjKE7dMLM86sXQ1nNm1rBFz5eoioe5EJsX3PQtD7nW8hHUSgCZ9RyqCuVH0INeEkWHb8Q7Uq+ZcwPxc0Qzib4elVfUhEz0dBIjdDdAxP3ed3BbVZKWQzRbJor+57D6FOjJXE75EfVJeA==",
+   "pi": "J7BxifxJA6PRvEtrnS9IE28QffDAx6orI7pfxXc2QPvOkdpmVroAg1kBfDHjIODtBxluls8AXKrRHq4LO93yWQOEle+GsXO9HDN+iG9kxyREf/hkOqFsemCghdt7EwbTnrczk9TodjCPvCGeJ/l4KPezmRb6inyeSMI4kYNP0126J1GnCL+Zv0X+HfsNWG+JnA8FDNVuXAHAjm6E2L+bKA8mWAK49Hum4vP2io1iC2bLFA89ibHllqbBTFXQWkJsVjxgun0W9eV8HOvz9rAeKX4Eswg11k20nHw12w1uH/E+2hGJ05bgK/dZsvtJxd5UzfBI+H0OwZ38QPCijSn+CQ==",
+   "kappa": 12,
+   "eval_ms": 6706,
+   "prove_ms": 735
+  },
+  "value": "bb5012343d536f9b6e526f205d63bdc2c02d3c742d7e0bdd2e74006945a2a7a8",
+  "timing": {
+   "window_closed": "2026-10-26T16:45:00.000Z",
+   "vdf_start": "2026-10-26T16:48:20.528Z",
+   "vdf_end": "2026-10-26T16:48:28.416Z",
+   "published": "2026-10-26T16:48:28.417Z"
+  },
+  "software": "uhf-beacon-pilot/0.2.0"
+ }
+}
