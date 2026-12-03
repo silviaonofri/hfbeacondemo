@@ -29,7 +29,12 @@ state.measureSpeed = (ms = 600) => {
 };
 
 function main() {
-  if (CONFIG.repoUrl) $('#source-link').replaceChildren('Source code and specification: ', el('a', { href: CONFIG.repoUrl }, CONFIG.repoUrl.replace('https://', '')), '.');
+  if (CONFIG.repoUrl) {
+    $('#source-link').replaceChildren('Source code and specification: ', el('a', { href: CONFIG.repoUrl }, CONFIG.repoUrl.replace('https://', '')), '.');
+    const src = $('#title-source');
+    src.href = CONFIG.repoUrl;
+    src.hidden = false;
+  }
   initMarketsUI(state.markets);
   initRun(state);
   initCost(state);

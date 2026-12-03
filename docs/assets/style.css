@@ -176,9 +176,19 @@ body::before {
 
 /* sections */
 main > section { padding-block: 56px; border-bottom: 1px solid var(--rule); }
+/* title of the page: the paper, its authors and its links */
+main > section.titleblock { padding-block: 44px 40px; }
+.titleblock .wrap { display: grid; gap: 12px; justify-items: start; }
+.titleblock h1 { font-size: clamp(1.85rem, 1.25rem + 2.4vw, 3rem); font-stretch: 112%; max-width: 21em; }
+.title-authors { font-size: var(--fs-l); font-weight: 600; margin-top: 4px; }
+.title-authors sup, .title-affil sup { font-size: 0.66em; font-weight: 600; color: var(--ink-2); padding-left: 1px; }
+.title-affil { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: var(--fs-s); color: var(--ink-2); }
+.title-affil sup { padding: 0 2px 0 0; }
+.title-links { margin-top: 10px; }
+.title-lead { max-width: 70ch; color: var(--ink-2); margin-top: 8px; }
+.section-head cite { font-style: italic; }
 .section-head { display: grid; gap: 10px; margin-bottom: 28px; max-width: 760px; }
 .section-head p { color: var(--ink-2); }
-.section-head h1 { font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.5rem); }
 .prose { max-width: 68ch; display: grid; gap: 14px; }
 .prose p, .prose li { color: var(--ink); }
 
@@ -310,9 +320,6 @@ select, input[type="number"], input[type="text"], input[type="search"], input[ty
 .diagram { margin: 0 0 24px; overflow-x: auto; }
 .diagram .timeline { min-width: 620px; }
 .after-grid { margin-top: 22px; }
-.paper-ref { font-size: var(--fs-s); max-width: 60ch; }
-.paper-ref cite { font-style: italic; }
-.paper-authors { font-size: var(--fs-l); font-weight: 600; color: var(--ink); }
 .bibtex { margin: 18px 0 0; font-size: 0.82rem; max-width: 100%; }
 .brand svg rect { stroke: var(--rule); stroke-width: 1.5; }
 

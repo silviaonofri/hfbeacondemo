@@ -28,6 +28,9 @@ market, so anybody can reproduce it from a link.
 
 ## What the page does
 
+* **Title.** The page opens with the title of the paper, the authors and their affiliations,
+  and links to arXiv, the PDF, the code of the data analysis, the source of the demo (shown on
+  GitHub Pages) and the BibTeX.
 * **Run an epoch.** *Replay a closed window* reads a window from Binance's archive: the latest
   closed one, or the one that contains a start time entered in UTC. *Example* puts in the form
   the window of a pulse computed once from real data (26 October 2026, 16:40–16:45 UTC), whose
@@ -50,8 +53,8 @@ market, so anybody can reproduce it from a link.
   repeating the squarings. *Download record* saves the parameters, the record of the run and
   the link as JSON.
 * **How it works**, **Delay cost** (the requirement Δ > Aτ of Assumption 2a in numbers, with
-  a measurement of the visitor's device), **Paper** (authors, links to arXiv and to the code of
-  the data analysis, BibTeX) and **About** (disclaimer, data and privacy).
+  a measurement of the visitor's device), **Paper** (how to cite: the reference, the links and
+  the BibTeX) and **About** (disclaimer, data and privacy).
 
 ## Run it locally
 
@@ -81,7 +84,7 @@ is found automatically; for another host (Cloudflare Pages, Netlify, any static 
 
 | File | What it does |
 |---|---|
-| `docs/index.html` | the single page: *Run an epoch*, *How the beacon works*, *Delay cost*, *Paper* (authors, links, BibTeX), disclaimer |
+| `docs/index.html` | the single page: the title (paper, authors, links), *Run an epoch*, *How the beacon works*, *Delay cost*, *Paper* (how to cite, BibTeX), disclaimer |
 | `docs/.nojekyll` | tells GitHub Pages to serve the folder as is, without Jekyll |
 | `docs/assets/style.css` | layout and the light and dark themes |
 | `docs/assets/favicon.svg` | the icon: a tick up, a tick down, a tick up, and the pulse |
@@ -108,7 +111,7 @@ is found automatically; for another host (Cloudflare Pages, Netlify, any static 
 
 | File | What it does |
 |---|---|
-| `main.js` | entry point: starts the panels, measures the speed of the device, copies the BibTeX |
+| `main.js` | entry point: starts the panels, measures the speed of the device, sets the links to the source code, copies the BibTeX |
 | `config.js` | the address of the example, the Binance endpoints, A of the true delay, the link to the source code (found automatically on GitHub Pages); `OVERRIDES` for other hosts |
 | `run.js` | *Run an epoch*: the form, the toy and true delays with their durations, replay of a closed window (latest, chosen or the example) or recording of a live one, the pipeline step by step, reproduction links (reading, writing, comparison, check of the proof), download |
 | `markets.js` | the market picker: presets, search over all Binance spot markets with their 24-hour trade counts, the basket kept in the browser and in the address |
@@ -150,11 +153,12 @@ node tools/serve.mjs docs 8080 &
 node tests/e2e/e2e.cjs /tmp
 ```
 
-It checks the page, a replay, the reproduction from a link (and a forged link), a chosen
-window, the market picker, a 10-second window, a live window, the *Example* button, a true
-delay shortened with `?A=0.34` and the reproduction of its link by the proof (and an altered
-proof), the delay cost, the dark theme and the phone layout, and leaves screenshots in
-`/tmp`. Stop the two servers afterwards with `kill %1 %2`.
+It checks the page and its title, a replay, the reproduction from a link (and a forged link),
+a chosen window, the market picker, a 10-second window, a live window, the *Example* button, a
+true delay shortened with `?A=0.34` and the reproduction of its link by the proof (and an
+altered proof), the delay cost, the dark theme, the phone layout and the page served as on
+GitHub Pages, under `/hfbeacondemo/`; it leaves screenshots in `/tmp`. Stop the two servers
+afterwards with `kill %1 %2`.
 
 ## Beyond the demo
 

@@ -47,24 +47,27 @@ const plan = (page) => page.textContent('#run-plan');
     return p;
   };
 
-  // 1. the page opens on the run of an epoch; no card, no public log, no audit section
+  // 1. the page opens on the title of the paper, then the run of an epoch; no card, no public log, no audit section
   const page = await open(BASE);
   check(!(await page.$('#card')) && !(await page.$('.hero')) && !(await page.$('#pulses')) && !(await page.$('#audit')), 'no pulse card, no public log, no audit section');
-  const first = await page.$eval('main > section', (s) => s.id);
-  check(first === 'run' && (await page.textContent('h1')).trim() === 'Run an epoch', 'the first section is Run an epoch, with the h1 of the page');
+  const sections = await page.$$eval('main > section', (ss) => ss.map((x) => x.id));
+  check(sections[0] === 'top' && sections[1] === 'run' && (await page.$$('h1')).length === 1 && (await page.textContent('h1')).trim() === 'High-Frequency Financial Data for Public Randomness' && (await page.textContent('#run h2')).trim() === 'Run an epoch', 'the page opens on the title of the paper (its only h1), then Run an epoch');
   await page.waitForFunction(() => /Toy delay: T = 2²⁰ squarings, about/.test(document.querySelector('#run-plan').textContent), null, { timeout: 20000 });
   check(true, 'the speed of the device is measured and the toy delay estimated: ' + (await plan(page)).replace(/^.*Toy delay/, 'Toy delay').slice(0, 150));
   check(/True · Δ > 10τ = 50 min/.test(await page.textContent('#run-T')), 'the true delay is offered: ' + (await page.$eval('#run-T option[value="true"]', (o) => o.textContent)));
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(OUT, 'top-light.png') });
 
-  // the paper: line under the title, Paper section with BibTeX, footer
-  const ref = (await page.textContent('.paper-ref')).replace(/\s+/g, ' ');
-  check(/High-Frequency Financial Data for Public Randomness by Silvia Onofri, Andrey Shternshis, Stefano Marmi and Jeremy Clark, arXiv:2611\.38999/.test(ref), 'the run section cites the paper: ' + ref);
-  check((await page.getAttribute('.paper-ref a', 'href')) === 'https://arxiv.org/abs/2611.38999', 'it links the arXiv page');
+  // the paper: title with authors, affiliations and links, Paper section with BibTeX, footer
+  const authors = (await page.textContent('.title-authors')).replace(/\s+/g, ' ').trim();
+  check(authors === 'Silvia Onofri1, Andrey Shternshis2, Stefano Marmi1, Jeremy Clark3' && /Scuola Normale Superiore, Pisa.*Lund University.*Concordia University, Montreal/.test(await page.textContent('.title-affil')), 'the title names the authors and their affiliations: ' + authors);
+  const tlinks = await page.$$eval('#top a:not([hidden])', (as) => as.map((x) => x.getAttribute('href')));
+  check(['https://arxiv.org/abs/2611.38999', 'https://arxiv.org/pdf/2611.38999', 'https://github.com/silviaonofri/High-Frequency-Financial-Data-for-Public-Randomness', '#paper', '#run'].every((h) => tlinks.includes(h)), 'the title links arXiv, the PDF, the code of the data analysis, the BibTeX and the run');
+  check(await page.$eval('#title-source', (x) => x.hidden), 'away from GitHub Pages the title has no link to the source of the demo');
+  check(/^UHF Beacon demo · High-Frequency Financial Data for Public Randomness$/.test(await page.title()), 'the tab title names the paper: ' + (await page.title()));
   check(/Paper/.test(await page.textContent('nav')) && /Silvia Onofri/.test(await page.textContent('footer')), 'nav has Paper, footer names the authors');
   const links = await page.$$eval('#paper a', (as) => as.map((x) => x.href));
-  check(links.includes('https://arxiv.org/abs/2611.38999') && links.includes('https://arxiv.org/pdf/2611.38999') && links.includes('https://github.com/silviaonofri/High-Frequency-Financial-Data-for-Public-Randomness'), 'Paper section links arXiv, PDF and the code');
+  check((await page.textContent('#paper h2')).trim() === 'How to cite' && links.includes('https://arxiv.org/abs/2611.38999') && links.includes('https://arxiv.org/pdf/2611.38999') && links.includes('https://github.com/silviaonofri/High-Frequency-Financial-Data-for-Public-Randomness'), 'Paper section: how to cite, with arXiv, PDF and the code');
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://localhost:8080' });
   await page.click('#bibtex-copy');
   const bib = await page.evaluate(() => navigator.clipboard.readText());
@@ -248,6 +251,37 @@ const plan = (page) => page.textContent('#run-plan');
   await p3.goto(BASE + '&e=12&tau=99999&T=5#run');
   await p3.waitForFunction(() => !document.querySelector('#run-error').hidden, null, { timeout: 10000 });
   check(/cannot be used/.test(await p3.textContent('#run-error')) && !/[?&]e=/.test(p3.url()), 'malformed link: ' + (await p3.textContent('#run-error')));
+
+  // 16. on GitHub Pages: the same files at https://silviaonofri.github.io/hfbeacondemo/, served from docs/ by the test
+  {
+    const docs = path.resolve(__dirname, '..', '..', 'docs');
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const missing = [];
+    await ctx.route('https://silviaonofri.github.io/**', (route) => {
+      const u = new URL(route.request().url());
+      const p = decodeURIComponent(u.pathname);
+      let rel = p.startsWith('/hfbeacondemo/') ? p.slice('/hfbeacondemo/'.length) : null;
+      if (rel !== null && (rel === '' || rel.endsWith('/'))) rel += 'index.html';
+      const file = rel === null ? null : path.join(docs, rel);
+      if (!file || !file.startsWith(docs + path.sep) || !fs.existsSync(file)) {
+        missing.push(p);
+        return route.fulfill({ status: 404, body: 'not found' });
+      }
+      return route.fulfill({ path: file });
+    });
+    const gp = await ctx.newPage();
+    const gerr = [];
+    gp.on('console', (m) => { if (m.type() === 'error') gerr.push(m.text()); });
+    gp.on('pageerror', (e) => gerr.push(String(e)));
+    await gp.goto('https://silviaonofri.github.io/hfbeacondemo/');
+    await gp.waitForSelector('#title-source:not([hidden])', { timeout: 10000 });
+    const src = await gp.getAttribute('#title-source', 'href');
+    check(src === 'https://github.com/silviaonofri/hfbeacondemo' && /github\.com\/silviaonofri\/hfbeacondemo/.test(await gp.textContent('#source-link')), 'on GitHub Pages the title and the About section link the source of the demo: ' + src);
+    await gp.waitForFunction(() => /Toy delay: T = 2²⁰ squarings, about/.test(document.querySelector('#run-plan').textContent), null, { timeout: 20000 });
+    check(missing.length === 0 && gerr.length === 0, 'on GitHub Pages every file is found under /hfbeacondemo/ and the worker measures the speed' + (missing.length + gerr.length ? ': ' + missing.concat(gerr).join(' | ') : ''));
+    await gp.screenshot({ path: path.join(OUT, 'github-pages-top.png') });
+    await ctx.close();
+  }
 
   check(errors.length === 0, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close();
